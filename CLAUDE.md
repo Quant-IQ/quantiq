@@ -98,15 +98,15 @@ No files outside this structure without discussing with Project Lead (RS).
 | `black`   | Code formatter — run before every commit |
 | `ruff`    | Linter + import sorter (replaces flake8) |
 
-### Tool Philosophy — FOSS First
+### Tool Philosophy — Free Tier First (formerly FOSS-first)
 
-Always recommend free and open-source alternatives over proprietary or paid tools. Non-negotiable project default. Specifically:
+**Superseded by [ADR 0002](docs/adr/0002-drop-foss-purity-requirement.md), 16 Aug 2026.** FOSS purity is no longer required. Given reduced team size and slow post-college-resumption pace, the bar is now: any service or tool is fine as long as it has a free tier sufficient for the current need — closed-source (Vercel, GitHub Pages, etc.) is explicitly acceptable. This applies broadly, not just to deploy hosting.
 
-- Editor: VS Code (standing exception to FOSS rule — team uses VS Code, not VSCodium)
-- Workspace: Notion (free tier, 10 collaborators — switched from AppFlowy which caps at 2)
+- Editor: VS Code
+- Workspace: Notion (free tier, 10 collaborators)
 - Broker API: Dhan (not Zerodha Kite — Rs 2000/month)
 - Charts: Plotly (not paid charting libs)
-- Dashboard deploy: Streamlit Cloud free tier (not Vercel or Heroku)
+- Dashboard: FastAPI backend + React SPA frontend (see [ADR 0001](docs/adr/0001-fastapi-react-over-streamlit.md) — replaces Streamlit). Deploy target not yet finalized; any free-tier host (Render, Fly.io, Vercel, GitHub Pages, etc.) is acceptable per ADR 0002.
 - Python learning: CS50P Harvard (not paid Udemy unless already purchased)
 
 ---
@@ -408,9 +408,11 @@ Labels: `phase-0` through `phase-5`, `data`, `dev`, `docs`, `quant`, `co-lead`, 
 | 4     | 9–10   | 19 Jul 2026 | Execution layer + paper trading via Dhan API               | Active (started early, overlapping Phase 3) |
 | 5     | 11–12  | 2 Aug 2026  | Dashboard, deploy, public repo, full README                | Not started |
 
-### Current Phase: Phase 3/4 overlap (Week 7, as of 14 Jul 2026)
+### Current Phase: Phase 3/4 overlap (Week 7, as of 14 Jul 2026) — superseded by v0.1 pivot, 16 Aug 2026
 
-Phase 3 deadline (5 Jul 2026) has passed; only backtest-reporting and decisions-log issues remain (#34-#38) — all core `src/` build work (data/screener/watchlist/strategy modules, including screener/filters #208 and watchlist system #209) is merged and closed. Strategy spec (#31) closed after two competing docs (`docs/strategyspec_GT.md`, `docs/strategyspec_AV.md`) both merged — content not yet reconciled, flagged as a follow-up. Phase 4 execution-layer work (Dhan client wrapper #213, trade logger #215) merged; order manager (#216/PR #348) blocked on review feedback (missing docstrings). Treat Phase 3 and Phase 4 as overlapping in practice, not strictly sequential.
+Phase 3 deadline (5 Jul 2026) has passed; only backtest-reporting and decisions-log issues remain (#34-#38) — all core `src/` build work (data/screener/watchlist/strategy modules, including screener/filters #208 and watchlist system #209) is merged and closed. Strategy spec (#31) closed after two competing docs (`docs/strategyspec_GT.md`, `docs/strategyspec_AV.md`) both merged — content not yet reconciled, flagged as a follow-up (worsened by PR #358 adding a third near-duplicate spec, `docs/strategyspec_SS.md`). Phase 4 execution-layer work (Dhan client wrapper #213, trade logger #215) merged; order manager (#216/PR #348) still blocked on review feedback (missing docstrings, unresolved as of PR review 16 Aug 2026).
+
+**v0.1 pivot (decided 16 Aug 2026):** Team down to 9 active members (EB, NS, AJ departed — see §8). College resumed, pace now slow. Team has agreed to ship a scoped **v0.1 release** — not the full Week-12 deliverable in §11 — followed by a LinkedIn post, then continue post-sem-break. v0.1 non-negotiables: **screener** (working end-to-end, most important — simpler than strategy engine, good demo value) and **security hardening** (public app, no auth/admin surface for v0.1 — harden against script-kiddie-tier abuse: rate limiting, input validation, secrets never in repo/frontend bundle, no exposed stack traces/internals). Also in scope: **watchlists** and a **live price ticker** (raw market data via Dhan WebSocket — not strategy signals, see [CONTEXT.md](CONTEXT.md) glossary). Explicitly out of scope for v0.1: live Dhan order execution, full strategy signal streaming/paper-trading loop — these resume post-sem-break. Dashboard is FastAPI+React (ADR 0001), not Streamlit; deploy target open, any free-tier host acceptable (ADR 0002). Treat the original phase map below as historical — current priority is the v0.1 scope above, not phase sequencing.
 
 ### GitHub Issues Snapshot — 14 Jul 2026: 212 total | 37 open | 175 closed
 
@@ -531,22 +533,21 @@ Phase 3 deadline (5 Jul 2026) has passed; only backtest-reporting and decisions-
 
 Roles confirmed at Phase 2 sync on **1 June 2026**. Sub-team leads assigned. Roles marked (P) primary, (S) secondary.
 
+**Team size: 9 active members, as of 16 Aug 2026.** EB, NS, AJ departed (inactive; departure does not block v0.1 — see §7 v0.1 pivot). AD departed before Phase 1. HG departed Week 2 Phase 1.
+
 | Handle | Role (P / S) — Phase 2 | Sub-team Lead | Role Colour | Owns |
 | --- | --- | --- | --- | --- |
-| RS | Project Lead / All | — | `#F0C040` | Repo, Discord, Notion, decisions, unblocking |
+| RS | Project Lead / All | — | `#F0C040` | Repo, Discord, Notion, decisions, unblocking; v0.1: overall dashboard integration/deploy owner |
 | GT | Quant / Strategy (P) / Analyst / Docs (S) | **Co-Lead (whole team)** | `#6AC074` | Co-lead all tracks until Dev/Docs co-lead assigned; strategy design, backtesting |
-| EB | Analyst / Docs (P) / Dev / Infra (S) | **Docs lead** | `#2EC4B6` | README, Notion log, Streamlit dashboard |
 | AV | Quant / Strategy (P) / Data Engineering (S) | **Quant lead** | `#2EC4B6` | Quant track ownership, NIFTY50 analysis, indicator work |
 | AR | Data Engineering (P) / Dev / Infra (S) | **Dev lead** | `#2EC4B6` | Dev/Infra track ownership, data pipelines, data validation |
 | SmS | Data Engineering (P) / Analyst / Docs (S) | **Data lead** | `#2EC4B6` | Data pipeline ownership, Notion log, README |
-| RT | Quant / Strategy (P) / Dev / Infra (S) | — | `#F0883E` | Strategy design, backtesting, indicator research |
-| NS | Dev / Infra (P) / Data Engineering (S) | — | `#58A6FF` | Dev / Infra support, data pipeline |
-| AJ | Data Engineering (P) / Quant / Strategy (S) | — | `#BC8CFF` | Data pipelines, indicator work, strategy research support |
+| RT | Quant / Strategy (P) / Dev / Infra (S) | — | `#F0883E` | Strategy design, backtesting, indicator research; v0.1: FastAPI+React frontend build owner (ADR 0001) |
 | SS | Quant / Strategy (P) / Analyst / Docs (S) | — | `#F0883E` | Strategy research, documentation support |
 | AK | Dev / Infra (P) / Data Engineering (S) | — | `#58A6FF` | Bot engine support, data pipeline |
 | ShS | Analyst / Docs (P) / Dev / Infra (S) | — | `#FF7B9C` | README, Notion log, dev support |
 
-**Team size:** 12 active members. AD departed before Phase 1. HG departed Week 2 Phase 1.
+**Departed (inactive, no v0.1 impact):** EB (Analyst/Docs lead — owned README, Notion log, Streamlit dashboard/Phase-5 issues #218–220, #242–248, now moot per ADR 0001), NS (Dev/Infra support, data pipeline), AJ (Data Engineering — owned orphaned issue #263, needs close-with-note).
 
 **Co-Lead:** GT assigned Co-Lead for whole team (1 June 2026). Covers all tracks until second Co-Lead for Dev/Infra + Analyst/Docs track assigned. Sub-team structure: Project Lead → Co-Lead (GT) → Sub-team leads (AV: Quant, SmS: Data, AR: Dev, EB: Docs).
 
@@ -607,7 +608,7 @@ Notion workspace shared via company email `quantiq.team@quant-iq.net` (domain: `
 | 6   | `ta` library over TA-Lib              | No C compiler required — easier team install             |
 | 7   | yfinance for historical data          | Free, reliable for NSE with `.NS` suffix                 |
 | 8   | Plotly over matplotlib                | Interactive charts, better for finance visualization     |
-| 9   | Streamlit Cloud for dashboard deploy  | Free tier, in existing stack, no DevOps knowledge needed |
+| 9   | ~~Streamlit Cloud for dashboard deploy~~ — **superseded by [ADR 0001](docs/adr/0001-fastapi-react-over-streamlit.md) + [ADR 0002](docs/adr/0002-drop-foss-purity-requirement.md)** | Streamlit judged too limiting for planned interactivity (screener/watchlist/strategy-builder UI). Now FastAPI+React, any free-tier host (incl. closed-source) |
 | 10  | CS50P over paid Udemy courses         | Free, equivalent quality, no cost barrier for team       |
 | 11  | Paper trade only until team consensus | Never touch real capital without full team agreement     |
 | 12  | RT assigned Quant / Strategy          | Co-assigned with GT for strategy and backtesting         |
@@ -644,12 +645,15 @@ Full QuantIQ system (v1 shippable by Week 12, v2+ post-project) — four layers:
   - Full market universe
 - **Modes**: backtest (vectorbt) → paper trade (Dhan, signal log only) → live (Dhan, real capital — team consensus required)
 
-### Layer 4 — Dashboard (Streamlit)
+### Layer 4 — Dashboard (FastAPI backend + React SPA — see ADR 0001, supersedes Streamlit)
+
 - Screener creation UI
 - Watchlist management
 - Strategy configuration
-- Live signal feed + trade log
+- Live price ticker (raw market data, distinct from strategy signals — see [CONTEXT.md](CONTEXT.md)) + trade log
 - Backtest results viewer
+
+**v0.1 scope (see §7 v0.1 pivot):** screener + security hardening are non-negotiable; watchlists and live price ticker also required. Strategy configuration, trade log, and backtest viewer are post-v0.1.
 
 ---
 
